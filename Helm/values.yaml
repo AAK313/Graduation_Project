@@ -1,0 +1,329 @@
+# Namespace 
+# -----------------------------
+namespace: purely-app
+public_ip: 52.14.92.107
+# -----------------------------
+# API Gateway
+# -----------------------------
+apiGateway:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/api-gateway@sha256:a322ed2e2122708af848623bc1e80a24181ea26252c08408c3cbf2b866dd548e
+  containerPort: 8080
+  service:
+    type: ClusterIP
+    port: 8080
+  env:
+    eurekaDefaultZone: http://eureka-server:8761/eureka/
+
+# -----------------------------------------------------
+# Auth Service
+# -----------------------------------------------------
+authService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/auth-service@sha256:23ac1cb55a678304139176eeace64e2305dbeeade75e0468ff33e0b04075dc3d
+  containerPort: 9030
+  service:
+    type: ClusterIP
+    port: 9030
+  init:
+    mongoHost: purely-auth-service
+    mongoPort: 27017
+    eurekaHost: eureka-server
+    eurekaPort: 8761
+  env:
+    springSecurityLogLevel: DEBUG
+    eurekaDefaultZone: http://eureka-server:8761/eureka/
+
+# -----------------------------------------------------
+# Cart Service
+# ----------------------------------------------------
+cartService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/cart-service@sha256:659b70f93d94051857716e3f5bc3a7060b78a95a7fe287a1caa0b1c79f95347d
+  containerPort: 9060
+  service:
+    type: ClusterIP
+    port: 9060
+  init:
+    mongoHost: purely-cart-service
+    mongoPort: 27017
+    mongoUser: root
+    mongoPassword: example
+    eurekaHost: eureka-server
+    eurekaPort: 8761
+  env:
+    springSecurityLogLevel: DEBUG
+    eurekaDefaultZone: http://eureka-server:8761/eureka/
+
+# ---------------------------------------------------------------
+# Category Service
+# ---------------------------------------------------------------
+categoryService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/category-service@sha256:d510dc4e2f7cda451f841f0b4aebc91c84471affdbfb8db6ab2984ae285d9474
+    tag: latest
+  containerPort: 9000
+  service:
+    type: ClusterIP
+    port: 9000
+  init:
+    mongoHost: purely-category-service
+    mongoPort: 27017
+    eurekaHost: eureka-server
+    eurekaPort: 8761
+  env:
+    springSecurityLogLevel: DEBUG
+    eurekaDefaultZone: http://eureka-server:8761/eureka/
+
+#---------------------------------------------------------------------
+# Eureka Server
+# -----------------------------------------------------------------------
+eurekaServer:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/eureka-server@sha256:d1029a8ca8a03160beb7bf4ed46fbeb82e1e432eb6b1a481ade140e3632de672
+  containerPort: 8761
+  service:
+    type: ClusterIP
+    port: 8761
+  env:
+    springAppName: "eureka-server"
+     
+# -------------------------------------------------
+# Frontend Service
+# --------------------------------------------------
+frontend:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/frontend@sha256:d08a6c22191b89397be31ed460df6813cb843a734b8948a4d20059ff578a8aac
+  containerPort: 80
+  service:
+    type: NodePort
+    port: 80
+    nodePort: 30080
+  
+
+# --------------------------------------------
+# Notification Service
+# ---------------------------------------------
+notificationService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/notification-service@sha256:c6278e469aaf1ec99da8f3e89cfa1855abe727fa671f5f745588d4419c5247c9
+  containerPort: 9020
+  service:
+    type: ClusterIP
+    port: 9020
+  eurekaHost: eureka-server
+  eurekaPort: 8761
+  env:
+    springSecurityLogLevel: DEBUG
+    eurekaDefaultZone: http://eureka-server:8761/eureka/
+
+# ----------------------------------------------------------
+# Order Service
+# -----------------------------------------------------------
+orderService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/order-service@sha256:7fd26fb39e4cb1698797f6e9691567b394a1a6dbe148398af2df74d66a61ecad
+  containerPort: 9070
+  service:
+    type: ClusterIP
+    port: 9070
+  mongoHost: purely-order-service
+  mongoPort: 27017
+  eurekaHost: eureka-server
+  eurekaPort: 8761
+  env:
+    springSecurityLogLevel: DEBUG
+    eurekaDefaultZone: http://eureka-server:8761/eureka/
+
+# ----------------------------------------------------------
+# product Service
+# -----------------------------------------------------------
+productService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/product-service@sha256:bec9863748c2b8c0fd1bf8368f4aa9257598ad81243f41894c3fc6adf6a6c18a
+    tag: latest
+  containerPort: 9010
+  service:
+    type: ClusterIP
+    port: 9010
+  mongoHost: purely-product-service
+  mongoPort: 27017
+  eurekaHost: eureka-server
+  eurekaPort: 8761
+  env:
+    springSecurityLogLevel: DEBUG
+    eurekaDefaultZone: http://eureka-server:8761/eureka/
+
+
+# --------------------------------------------------
+# Purely Auth Service
+# ---------------------------------------------------
+purelyAuthService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mongo
+    tag: "4.4"
+  containerPort: 27017
+  pvc:
+    storage: 1Gi
+  env:
+    database: purely_auth_service
+    username: root
+    password: example
+  service:
+    type: ClusterIP
+    port: 27017
+
+# ----------------------------------------
+# Purely Cart Service - Values
+# ---------------------------------------
+purelyCartService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mongo
+    tag: 4.4
+  containerPort: 27017
+  service:
+    type: ClusterIP
+    port: 27017
+  pvc:
+    storage: 1Gi
+  env:
+    database: purely_cart_service
+    username: root
+    password: example
+
+# -----------------------------------------
+# Purely Category Service
+# -----------------------------------------
+purelyCategoryService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mongo
+    tag: "4.4"
+  containerPort: 27017
+  pvc:
+    storageClassName: standard
+    storage: 1Gi
+  env:
+    database: purely_category_service
+    username: root
+    password: example
+  initScriptPath: /home/init-script/purely_category_service
+  service:
+    type: ClusterIP
+    port: 27017
+
+
+# -----------------------------------------------------
+# Purely Order Service
+# ----------------------------------------------------
+purelyOrderService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mongo
+    tag: "4.4"
+  containerPort: 27017
+  pvc:
+    storage: 1Gi
+  env:
+    database: purely_order_service
+    username: root
+    password: example
+  service:
+    type: ClusterIP
+    port: 27017
+
+# -----------------------------
+# Purely Product Service
+# -----------------------------
+purelyProductService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mongo
+    tag: "4.4"
+  containerPort: 27017
+  pvc:
+    storage: 1Gi
+  env:
+    database: purely_product_service
+    username: root
+    password: example
+  initScriptsPath: /home/init-script/purely_product_service
+  service:
+    type: ClusterIP
+    port: 27017
+
+# ------------------------------------------------------------------------------
+# User Service
+# ------------------------------------------------------------------------------
+userService:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mohamedelrefy20/user-service@sha256:c2fc81694a103533f9248e3a4c4b8f6da7d1f31036cdc2717641ece9396b7715
+    tag: latest
+  containerPort: 9050
+  init:
+    mongoHost: purely-auth-service
+    mongoPort: 27017
+    eurekaHost: eureka-server
+    eurekaPort: 8761
+  env:
+    securityLogLevel: DEBUG
+    eurekaDefaultZone: http://eureka-server:8761/eureka/
+  service:
+    type: ClusterIP
+    port: 9050
+
+# -------------------------------------------------------------------
+# Ingress
+# -------------------------------------------------------------------
+ingress:
+  enabled: true
+  host: purely.com
+  paths:
+    frontend:
+      path: /()(.*)
+      service: frontend
+      port: 80
+    apiGateway:
+      path: /api-gateway(/|$)(.*)
+      service: api-gateway
+      port: 8080
+
+#---------------------------------------
+# secrets
+#---------------------------------------
+
+secretName: secrets
+
+secrets: 
+  mongoUser: cm9vdA==
+  mongoPass: ZXhhbXBsZQ==
+  springMailUsername: ZWxyZWZ5bW9oYW1lZDIwQGdtYWlsLmNvbQ==
+  springMailPassword: ZmhmeCBjemFpIG1oeWogcnlvbg==
+  jwtSecret: fD09PT09PT09PT09c3ByaW5nPWJvb3Q9cmVhY3Rqcz1wdXJlbHk9PT09PT09PT09fA==
